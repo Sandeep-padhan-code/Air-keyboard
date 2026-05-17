@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Air Keyboard Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #657084;
+      --line: #d9dfeb;
+      --accent: #2563eb;
+      --danger: #d92d20;
+    }
+
+    * {
+      box-sizing: border-box;
+}
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.1;
+    }
+
+    .status {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.stop {
+      background: var(--danger);
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--text);
+      background: #fff;
+      font: inherit;
+    }
+
+    input[type="color"] {
+      height: 44px;
+      padding: 4px;
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .check input {
+      width: 18px;
+      height: 18px;
+    }
+
+    .hint {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 760px) {
+      header,
+      .dashboard {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Air Keyboard</h1>
+        <p class="hint">Start the webcam keyboard and tune how the keys look and respond.</p>
+      </div>
+      <div class="status" id="status">Checking...</div>
+    </header>
+
+    <div class="dashboard">
+      <section>
+        <h2>Controls</h2>
+        <div class="actions">
+          <button id="startButton">Start Keyboard</button>
+          <button class="stop" id="stopButton">Stop Keyboard</button>
+        </div>
+        <p class="hint">After starting, use your index finger to hover over a key and pinch your thumb close to click. Press q in the camera window to quit.</p>
+      </section>
+
+      <section>
+        <h2>Keyboard Settings</h2>
+        <label>
+          Camera number
+          <input id="camera" type="number" min="0" max="5" step="1">
+        </label>
+        <label>
+          Keyboard size
+          <input id="key_size" type="range" min="40" max="95" step="5">
+        </label>
+        <label>
+          Space between keys
+          <input id="key_gap" type="range" min="10" max="70" step="5">
+        </label>
+        <label>
+          Pinch distance
+          <input id="click_distance" type="range" min="20" max="80" step="5">
+        </label>
+        <label>
+          Click delay seconds
+          <input id="click_delay" type="number" min="0.1" max="2" step="0.1">
+        </label>
+      </section>
+
+      <section>
+        <h2>Colours</h2>
+        <label>
+          Key colour
+          <input id="key_color" type="color">
+        </label>
+        <label>
+          Hover colour
+          <input id="hover_color" type="color">
+        </label>
+        <label>
+          Letter colour
+          <input id="text_color" type="color">
+        </label>
+        <label>
+          Pointer colour
+          <input id="pointer_color" type="color">
+        </label>
+      </section>
+
+      <section>
+        <h2>Extra</h2>
+        <label class="check">
+          <input id="show_landmarks" type="checkbox">
+          Show hand tracking lines
+        </label>
+        <p class="hint">Settings are applied when you press Start. If the keyboard is already running, stop it and start again to reload the new settings.</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const fields = [
+      "camera",
+      "key_size",
+      "key_gap",
+      "key_color",
+      "hover_color",
+      "text_color",
+      "pointer_color",
+      "click_distance",
+      "click_delay",
+      "show_landmarks"
+    ];
+
+    const status = document.getElementById("status");
+    const startButton = document.getElementById("startButton");
+    const stopButton = document.getElementById("stopButton");
+
+    function collectSettings() {
+      const settings = {};
+      for (const field of fields) {
+        const input = document.getElementById(field);
+        if (input.type === "checkbox") {
+          settings[field] = input.checked;
+        } else if (input.type === "number" || input.type === "range") {
+          settings[field] = Number(input.value);
+        } else {
+          settings[field] = input.value;
+        }
+      }
+      return settings;
+    }
+
+    function fillSettings(settings) {
+      for (const field of fields) {
+        const input = document.getElementById(field);
+        if (input.type === "checkbox") {
+          input.checked = Boolean(settings[field]);
+        } else {
+          input.value = settings[field];
+        }
+      }
+    }
+
+    function updateStatus(running) {
+      status.textContent = running ? "Running" : "Stopped";
+      status.style.color = running ? "#067647" : "#657084";
+    }
+
+    async function getStatus() {
+      const response = await fetch("/api/status");
+      const data = await response.json();
+      fillSettings(data.settings);
+      updateStatus(data.running);
+    }
+
+    async function startKeyboard() {
+      const response = await fetch("/api/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(collectSettings())
+      });
+      const data = await response.json();
+      updateStatus(data.running);
+    }
+
+    async function stopKeyboard() {
+      const response = await fetch("/api/stop", { method: "POST" });
+      const data = await response.json();
+      updateStatus(data.running);
+    }
+
+    startButton.addEventListener("click", startKeyboard);
+    stopButton.addEventListener("click", stopKeyboard);
+    getStatus();
+  </script>
+</body>
+</html>

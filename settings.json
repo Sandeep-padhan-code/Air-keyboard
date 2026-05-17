@@ -1,0 +1,12 @@
+{
+  "camera": 0,
+  "key_size": 95,
+  "key_gap": 40,
+  "key_color": "#ff00ff",
+  "hover_color": "#00ff00",
+  "text_color": "#ffffff",
+  "pointer_color": "#00ffff",
+  "click_distance": 40,
+  "click_delay": 1.0,
+  "show_landmarks": true
+}
